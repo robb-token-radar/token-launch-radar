@@ -71,8 +71,25 @@ function copyFiles(from: string, to: string): string[] {
 }
 
 const dashFiles = copyFiles(join(here, 'dashboard'), join(out, 'dashboard'));
-const shots = copyFiles(join(here, 'screenshots'), join(out, 'screenshots'));
-if (shots.length < 3 || shots.length > 4) {
+let shots = copyFiles(join(here, 'screenshots'), join(out, 'screenshots'));
+if (shots.length === 0) {
+  // The same three images also ride in the repository as base64 text under screenshots-src/,
+  // for hosts whose file transfer is text-only and cannot carry an image file. When
+  // screenshots/ itself is absent, restore the real image files from that text here, so the
+  // output — and the dossier built from it — is the same either way.
+  const srcDir = join(here, 'screenshots-src');
+  if (existsSync(srcDir)) {
+    mkdirSync(join(out, 'screenshots'), { recursive: true });
+    for (const name of readdirSync(srcDir)) {
+      if (!name.endsWith('.b64')) continue;
+      const imageName = name.slice(0, -'.b64'.length);
+      writeFileSync(join(out, 'screenshots', imageName), Buffer.from(readFileSync(join(srcDir, name), 'utf8').replace(/\s+/g, ''), 'base64'));
+      shots.push(imageName);
+    }
+    shots = shots.sort();
+  }
+}
+if (shots.length < 3 || shots.length > SCREENSHOT_CAPS.max) {
   process.stderr.write(`token radar: screenshots/ holds ${shots.length} images: hand in 3 or 4, the board, a detail view and a filtered view\n`);
   process.exit(1);
 }
@@ -81,7 +98,7 @@ for (const name of shots) {
     process.stderr.write(`token radar: screenshots/${name}: a name is letters, digits and . _ -, 1 to 128 characters\n`);
     process.exit(1);
   }
-  const size = statSync(join(here, 'screenshots', name)).size;
+  const size = statSync(join(out, 'screenshots', name)).size;
   if (size > SCREENSHOT_CAPS.max_bytes) {
     process.stderr.write(`token radar: screenshots/${name} is ${size} bytes, over the ${SCREENSHOT_CAPS.max_bytes} a screenshot may hold\n`);
     process.exit(1);
