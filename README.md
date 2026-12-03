@@ -54,7 +54,4 @@ board (search, category, chain, watchlist/early tier), a per-protocol detail vie
 recomputes the row's implied value in the page and shows the live peers behind its
 multiple, a live-anchors tab, and a method panel listing every category's multiple,
 peer count and basis. The three screenshots under `screenshots/` are the board, a
-detail view and a filtered view of this dashboard. The same three images also ride
-along as base64 text under `screenshots-src/`; if `screenshots/` itself is absent
-(a text-only file transfer cannot carry an image file), `main.ts` restores the real
-image files from that text, so the output is identical either way.
+detail view and a filtered view of this dashboard.
